@@ -1,45 +1,93 @@
-# Academic Document Study System
+# Academic Document Study System (Gemini Edition)
 
-A course-document study application developed as a prompt-engineering project.
+A Streamlit study workspace that helps students ask questions about lecture PDFs, compare lectures, practise with quizzes, experiment with prompts, and review topics that need more practice.
 
 ## Features
-- Upload multiple lecture PDFs and extract page-labelled text locally.
-- Ask questions with retrieved evidence passages and filename/page citations.
-- Compare ideas across different lecture PDFs.
-- Generate multiple-choice practice quizzes from selected course topics.
-- Check answers and track weak topics during the current session.
-- Compare a basic prompt with a structured, role-based prompt using the same evidence.
+
+- Upload multiple lecture PDFs and extract selectable text page by page.
+- Split extracted text into overlapping passages while preserving filename and page metadata.
+- Retrieve relevant passages with a transparent keyword-overlap search method.
+- Ask source-grounded questions through the Google Gemini API.
+- Compare ideas across two or more lecture documents.
+- Generate multiple-choice quizzes, submit answers, and review explanations.
+- Track quiz accuracy by topic during the current Streamlit session.
+- Generate a targeted revision plan from recorded quiz performance and lecture evidence.
+- Compare a basic prompt with an engineered prompt using the same retrieved passages.
+- Display clearer guidance for common API, model, quota, SSL, and network errors.
 
 ## Requirements
-- Python 3.10+
-- OpenAI API key with API access and billing enabled
-- Internet connection for model requests
 
-A ChatGPT subscription and API billing are separate. Do not commit your API key to GitHub.
+- Python 3.10 or newer
+- Google Gemini API key from Google AI Studio
+- Internet access for Gemini requests
 
-## Run on Windows
+Model availability, quotas, and free-tier limits depend on the Google AI Studio project and account. The default model ID is editable in the sidebar. Use a model currently enabled for your project.
+
+## Run on Windows 11
+
+Open Command Prompt in the project folder and run:
+
 ```bat
 py -m venv .venv
 .venv\Scripts\activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit, enter your API key in the sidebar, upload PDFs, and process them.
+Enter your Gemini API key in the password field in the sidebar. The key is used at runtime and is not written to project files. You can also set `GEMINI_API_KEY` as an environment variable or in Streamlit secrets.
+
+## Optional local configuration
+
+Copy `.env.example` only as a reference. Do not commit a real `.env` file or a secrets file. The repository `.gitignore` excludes `.env` and `.streamlit/secrets.toml`.
+
+For Streamlit secrets, create `.streamlit/secrets.toml` locally:
+
+```toml
+GEMINI_API_KEY = "your-key-here"
+```
+
+Never upload this file to GitHub.
 
 ## Architecture
-1. PyMuPDF extracts text page by page.
-2. Text is divided into overlapping passages with source filename and page metadata.
-3. A simple keyword-overlap retrieval function selects passages for the user's query.
-4. Selected excerpts are supplied to the OpenAI Responses API with source-grounding and citation instructions.
-5. Streamlit renders the response, quiz workflow, prompt comparison, and session-level weak-topic tracking.
+
+1. Streamlit accepts PDF uploads.
+2. PyMuPDF extracts selectable text page by page.
+3. Text is divided into overlapping passages with filename and page metadata.
+4. A keyword-overlap retriever selects candidate passages for the user's task.
+5. The selected passages and task prompt are sent to Google Gemini.
+6. Streamlit displays answers, comparisons, quizzes, prompt experiments, and session-level performance summaries.
+
+## Security and privacy notes
+
+- API keys are entered through a password field or supplied through a local environment variable/Streamlit secrets.
+- Do not commit API keys, `.env`, or `.streamlit/secrets.toml` to GitHub.
+- Uploaded PDFs are processed locally by the application. When an AI feature is used, selected text passages are sent to Google's Gemini API.
+- Avoid uploading confidential, personal, or restricted documents unless you are authorized to share their contents with the API provider.
 
 ## Limitations
-- Keyword retrieval is transparent but less capable than semantic vector retrieval.
-- Scanned PDFs without selectable text may need OCR.
-- Weak-topic history is stored only in the current Streamlit session.
-- Model output and citations require verification against the original lecture.
-- Prompt comparison is qualitative, not a controlled statistical evaluation.
 
-## Academic integrity
-The broad concept of a document-based study assistant is not claimed as novel. The project contribution is the implementation and integration of a page-aware workflow, course-specific retrieval, cross-document comparison, quiz feedback, and a prompt comparison laboratory. Describe this scope accurately in the report.
+- Retrieval uses keyword overlap, not embeddings or semantic/vector search. It may miss relevant passages when the wording differs.
+- Scanned PDFs without selectable text require OCR, which is not included.
+- The model may misunderstand source text or produce incorrect claims/citations. Verify important answers against the original PDFs.
+- Quiz performance is stored only in the active Streamlit session; no permanent account or database is included.
+- Prompt comparison is qualitative and is not a statistically controlled benchmark.
+- Gemini availability, rate limits, and quotas are controlled by Google and may change.
+
+## Project structure
+
+```text
+academic-document-assistant/
+├── app.py
+├── requirements.txt
+├── README.md
+├── experiment_prompts.md
+├── .env.example
+├── .gitignore
+├── .streamlit/
+│   └── config.toml
+├── docs/
+│   └── project-report.pdf
+└── tests/
+    └── test_core.py
+```
